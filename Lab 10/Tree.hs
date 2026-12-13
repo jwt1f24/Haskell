@@ -1,3 +1,6 @@
+module Tree where
+
+-- TASK 1
 data Tree a = Leaf a | Node (Tree a) a (Tree a) deriving (Eq, Show)
 
  -- BUGGY: three faults hidden here
@@ -9,11 +12,13 @@ occurs x (Node l v r)
  | otherwise = occurs x r   -- fault 2 (direction, `l` changed to `r`)
                             -- fault 3: missing base/edge case? (nothing)
 
--- Tests.hs
-t1 = occurs 5 (Node (Leaf 3) 5 (Leaf 8)) == True
-t2 = occurs 3 (Node (Leaf 3) 5 (Leaf 8)) == True
-t3 = occurs 8 (Node (Leaf 3) 5 (Leaf 8)) == True
-t4 = occurs 4 (Node (Leaf 3) 5 (Leaf 8)) == False
+-- TASK 2
+-- BUGGY: argument order and a swapped branch
+foldTree :: (a -> b) -> (b -> a -> b -> b) -> Tree a -> b
+foldTree f g (Leaf x) = f x
+foldTree f g (Node l v r) = g (foldTree f g l) v (foldTree f g r)
 
--- regression test
-t5 = occurs 7 (Leaf 7) == True
+-- looks ok but the given flatten uses it wrongly:
+flatten :: Tree a -> [a]
+flatten t = foldTree (\x -> [x]) (\l v r -> l ++ [v] ++ r) t
+-- fault: reversed (fix: change `r ++ [v] ++ l` to `l ++ [v] ++ r`)
