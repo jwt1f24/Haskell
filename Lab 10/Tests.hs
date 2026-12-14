@@ -3,6 +3,8 @@ import Tree
 import Expr
 import Prop
 import Functor
+import Grid
+import Control.Monad (replicateM)
 
 -- test cases for Tree.hs
 t1 = occurs 5 (Node (Leaf 3) 5 (Leaf 8)) == True
@@ -69,3 +71,26 @@ t15 = fmap ((+1) . (*2)) (P ("a", 5)) == (fmap (+1) . fmap (*2)) (P ("a", 5)) --
 t16 = runF (fmap (+1) (F (*2))) 5 == 11 -- worked example for Fun
 t17 = runF (fmap id (F (*2))) 5 == runF (F (*2)) 5 
 
+
+-- grid test
+rows3 :: [[Int]]
+rows3 = [[1,2,3],[4,5,6],[7,8,9]]
+
+g0, mid, far :: Grid.Grid Int
+g0  = Grid.toGrid rows3 -- row 0, col 0
+
+mid = Grid.goDown (Grid.goRight g0) -- goRight then goDown: row 1, col 0
+far = Grid.goRight (Grid.goRight g0) -- row 0, col 2
+
+-- interior cell for the round-trip test: row 1, col 1
+inner :: Grid.Grid Int
+inner = Grid.goRight (Grid.goDown g0)
+
+t18 = Grid.goRight (Grid.goLeft inner) == inner
+t19 = Grid.pos (Grid.goUp (Grid.goDown far)) == (0,0)
+t20 = Grid.focus (Grid.goDown far) == 4
+t21 = Grid.goLeft g0 == g0
+t22 = all (\ms -> Grid.fromGrid (foldl (flip ($)) g0 ms) == rows3)
+ (concatMap (\n -> replicateM n [Grid.goLeft, Grid.goRight, Grid.goUp, Grid.goDown]) [0..5])
+t23 = getForm (And (Var 'p') (Not (Var 'p'))) == "mixed"
+t24 = getForm (Const True) == "mixed"
