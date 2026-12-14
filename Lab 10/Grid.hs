@@ -1,11 +1,7 @@
 module Grid where
 
 type ListZipper a = ([a], [a])
--- (ys, xs) ≙ reverse xs ++ ys, head at head ys
-
 type ListListZipper a = (ListZipper a, [[a]], [[a]])
--- ((ys, xs), uss, dss) ≙ reverse uss ++ [reverse xs ++ ys] ++ dss
-
 type Grid a = ListListZipper a
 
 -- zipper function

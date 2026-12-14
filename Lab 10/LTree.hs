@@ -2,11 +2,8 @@ module LTree where
 
 data LTree a = Leaf a | Node (LTree a) (LTree a) deriving (Eq, Show)
 
--- A Zipper adapted from the lecture (for the standard Tree). It compiles,
--- but is WRONG for LTree because Node has no value field and two children only.
 type LTreeZ a = (LTree a, [Crumb a])
 data Crumb a = L (LTree a) | R (LTree a) deriving (Eq, Show)
--- which side we came from
 
 -- zipper functions
 toZipper :: LTree a -> LTreeZ a
@@ -15,7 +12,6 @@ toZipper t = (t, [])
 fromZipper :: LTreeZ a -> LTree a
 fromZipper (t, bs) = plug t bs
 
--- BUGGY: reconstructs Node with the same subtree on both sides
 plug :: LTree a -> [Crumb a] -> LTree a
 plug t [] = t
 plug t (L r : bs) = plug (Node t r) bs -- fault: sibling lost / duplicated
@@ -25,8 +21,10 @@ plug t (R l : bs)= plug (Node l t) bs -- fault: same
 goLeft, goRight, goUp :: LTreeZ  a -> Maybe (LTreeZ a)
 goLeft (Node l r, bs) = Just (l, L r : bs)
 goLeft _ = Nothing
+
 goRight (Node l r, bs) = Just (r, R l : bs)
 goRight _ = Nothing
+
 goUp (t, L r : bs) = Just (Node t r, bs)
 goUp (t, R l : bs) = Just (Node l t, bs)
 goUp (_, []) = Nothing
