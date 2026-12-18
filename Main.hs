@@ -4,11 +4,10 @@ import Data.List (sortOn)
 import System.Environment (getArgs)
 import Text.Read (readMaybe)
 
-data Mode = Encrypt | Decrypt | Crack deriving (Eq, Show)
+data Mode = Encrypt | Decrypt deriving (Eq, Show)
 data Cipher = Caesar | Vigenere deriving (Eq, Show)
 data Command = Run Mode Cipher String String | CrackCmd String deriving (Show)
 
--- body
 -- shift a character by `n` positions
 shiftChar :: Int -> Char -> Char
 shiftChar n c
@@ -116,7 +115,6 @@ execute (Run mode cipher key text) =
   (Caesar, Decrypt) -> [caesar (negate shiftAmt) text]
   (Vigenere, Encrypt) -> [vigenere key text]
   (Vigenere, Decrypt) -> [unvigenere key text]
-  (_, Crack) -> []
  where
   shiftAmt = read key :: Int
 
